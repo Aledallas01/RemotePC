@@ -1,0 +1,68 @@
+name: Build iOS (.ipa)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installa XcodeGen
+        run: brew install xcodegen
+
+      - name: Genera il progetto Xcode
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Archivia (non firmato)
+        working-directory: ios
+        run: |
+          set -eo pipefail
+          xcodebuild \
+            -project RemotePC.xcodeproj \
+            -scheme RemotePC \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/RemotePC.xcarchive" \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS=""
+
+      - name: Crea il pacchetto .ipa
+        working-directory: ios
+        run: |
+          set -eo pipefail
+          APP=$(find build/RemotePC.xcarchive/Products/Applications -maxdepth 1 -name '*.app' | head -n1)
+          if [ -z "$APP" ]; then echo "::error::nessuna .app trovata nell'archivio"; exit 1; fi
+          echo "App trovata: $APP"
+          rm -rf Payload RemotePC.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qr RemotePC.ipa Payload
+          ls -la RemotePC.ipa
+
+      - name: Carica l'artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RemotePC-ipa
+          path: ios/RemotePC.ipa
+          if-no-files-found: error
+
+      - name: Pubblica la release (solo sui tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ios/RemotePC.ipa
+          generate_release_notes: true

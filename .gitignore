@@ -1,0 +1,18 @@
+# .NET (agent)
+agent/bin/
+agent/obj/
+
+# Relay (Cloudflare / wrangler)
+relay/node_modules/
+relay/.wrangler/
+relay/.dev.vars
+
+# iOS / Xcode
+ios/build/
+ios/RemotePC.xcodeproj/
+ios/Payload/
+ios/*.ipa
+
+# Varie
+.DS_Store
+Thumbs.db

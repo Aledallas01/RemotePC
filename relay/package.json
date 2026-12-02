@@ -1,0 +1,13 @@
+{
+  "name": "remotepc-relay",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ponte WebSocket tra l'agent RemotePC e l'app iPhone (Cloudflare Worker).",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^3.95.0"
+  }
+}
